@@ -60,7 +60,7 @@ export class GoogleAds extends TargetAgent {
   constructor() {
     super();
 
-    this.baseUrl = 'https://googleads.googleapis.com/v14';
+    this.baseUrl = 'https://googleads.googleapis.com/v26';
   }
 
   /**

@@ -467,7 +467,7 @@ class GoogleAds extends TargetAgent {
             'customerId',
             'developerToken',
         ];
-        this.baseUrl = 'https://googleads.googleapis.com/v14';
+        this.baseUrl = 'https://googleads.googleapis.com/v26';
     }
     process(identifier, type, action, evaluation, params) {
         this.ensureRequiredParameters(params);
