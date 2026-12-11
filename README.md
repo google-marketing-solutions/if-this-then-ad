@@ -77,7 +77,7 @@ Why would you want to do this?
     - [Display & Video 360](https://console.cloud.google.com/apis/library/displayvideo.googleapis.com)
     - [Google Ads](https://console.cloud.google.com/apis/library/googleads.googleapis.com)
 
-1. Make a copy of the [IFTTA Template](https://docs.google.com/spreadsheets/d/1giD33ASAK642NnFpZJYJL3EC60mwA8WiDA0EtrZK29s)
+1. Make a copy of the [IFTTA Template](https://docs.google.com/spreadsheets/d/11HX6G4QIKLC55i2gYIOkCSMiGc697K67C1DZfKqJqlY)
 
 1. Set your GCP Project Number at Extensions > Apps Script > Project Settings > Google Cloud Platform (GCP) Project
 
