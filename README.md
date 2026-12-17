@@ -127,7 +127,7 @@ A rule consists of the following elements:
 
   - **Additional Parameters (optional)**
 
-    Depending on the Target Agent additinal information may be required, such as an Advertiser ID, a Developer Token or other (check out [Supported Target Agents](#supported-target-agents) for details). You set them using the `target:` namespace (see [Dynamic Column Notation](#dynamic-column-notation))
+    Depending on the Target Agent additional information may be required, such as an Advertiser ID, a Customer ID, or other (check out [Supported Target Agents](#supported-target-agents) for details). You set them using the `target:` namespace (see [Dynamic Column Notation](#dynamic-column-notation))
 
 - **Source Info**
 
@@ -248,19 +248,29 @@ Given the above JSON source we could add the following to our Sheet:
 
 ### Google Ads
 
+**Supported Target Identifier Types (`target:type`)**
+
+- `AD_ID`
+- `AD_LABEL`
+- `AD_GROUP_ID`
+- `AD_GROUP_LABEL`
+- `ASSET_GROUP_ID`
+- `ASSET_GROUP_NAME`
+
 **Required parameters**
 
-- `target:customerId`
-- `target:developerToken`
+- `target:customerId` (10-digit Google Ads customer ID **without hyphens**, e.g. `1234567890`, not `123-456-7890`)
 
 **Optional parameters**
 
-- `target:loginCustomerId` (when accessing via MCC; should be the MCC's CID)
-- `target:serviceAccount` (alternative way of authentication)
+- `target:loginCustomerId` (when accessing via a manager account/MCC; must be the MCC's 10-digit customer ID **without hyphens**, e.g. `1234567890`, not `123-456-7890`)
+- `target:serviceAccount` (alternative way of authentication; for better security, you can instead store the JSON key under Apps Script **Project Settings > Script Properties** with key `serviceAccount`)
+
+> **Note on `target:developerToken`:** Google Ads API developer tokens were retired on September 9, 2026 and are no longer required or sent. Existing Sheets that still contain a `target:developerToken` column remain backwards compatible (the column is ignored).
 
 **Important**
 
-In order to use the Google Ads API on production (non-test) accounts, you need a Developer Token with access level "Basic". Please find information on how to get it in the [official documentation](https://developers.google.com/google-ads/api/docs/access-levels#applying_for_basic_access)
+In order to use the Google Ads API on production (non-test) accounts, your **Google Cloud project** needs **Explorer**, **Basic**, or **Standard** API access (managed in the Google Cloud Console under the Google Ads API Overview page; Test, Explorer, Basic, and Standard access levels are managed per Cloud project). Please find information on how to apply in the [official documentation](https://developers.google.com/google-ads/api/docs/api-policy/access-levels#how-to-apply-for-basic-access).
 
 ## Advanced use cases
 
@@ -460,15 +470,9 @@ Here's what you need to include a new Target Agent:
 
 ## FAQ
 
-### I don't have a Google Ads Developer Token (yet). Can I still use IFTTA?
+### I don't use Google Cloud or don't have Google Ads API production access (yet). Can I still use IFTTA?
 
-While we recommend applying for a Developer Token for the integration to work "natively", it is also possible to separate the fetching and activation part so that you only query the API with IFTTA to then read and process the results using an Ads Script in your Ads account.
-
-For more information please refer to the [Google Ads Scripts Extension Documentation](src/external/ads-script/README.md)
-
-### I don't use Google Cloud (yet). Can I still use IFTTA?
-
-To manage entities on DV360 you need a Google Cloud Project. The same goes for accessing the Google Ads via API. However, we have a workaround to manage Google Ads entities without the API by leveraging AdsScript: [Google Ads Scripts Extension Documentation](src/external/ads-script/README.md)
+To manage entities on DV360 you need a Google Cloud Project. The same goes for accessing Google Ads via the API. However, it is also possible to separate the fetching and activation parts so that you only query the API with IFTTA and then read and process the results using a Google Ads Script in your Ads account: [Google Ads Scripts Extension Documentation](src/external/ads-script/README.md)
 
 ### Can I manage DV360 YouTube Line Items with IFTTA?
 
@@ -478,7 +482,7 @@ An easy workaround to this would be to put all the Line Items you want to contro
 
 ### Can I manage Google Ads Video Campaigns with IFTTA?
 
-Sadly not, as [video campaigns cannot be mutated via the API](https://developers.google.com/google-ads/api/docs/campaigns/overview#differences_from_the_google_ads_ui).
+Sadly not, as [video campaigns cannot be mutated via the API](https://developers.google.com/google-ads/api/docs/campaigns/overview#differences-from-the-google-ads-ui).
 
 However, there is a workaround that uses Google Ads Script to make the changes to the ad group. See [ads-script-video-campaigns.js](./examples/ads-script-video-campaigns.js).
 
