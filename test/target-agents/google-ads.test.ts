@@ -25,8 +25,11 @@ import {
 describe('Google Ads Target Agent', () => {
   const params = {
     customerId: '1',
-    developerToken: 'token',
   };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
   const singleAdByIdRaw = {
     results: [
@@ -47,22 +50,6 @@ describe('Google Ads Target Agent', () => {
   const singleAdById = {
     resourceName: 'customers/1/adGroupAds/1111~1234',
     status: 'ENABLED',
-  };
-
-  const multipleAdsByIdRaw = {
-    results: [
-      {
-        adGroupAd: {
-          resourceName: 'customers/1/adGroupAds/1111~1234',
-          status: 'ENABLED',
-          ad: {
-            resourceName: 'customers/1/ads/1234',
-            id: '1234',
-          },
-        },
-      },
-    ],
-    fieldMask: 'adGroupAd.ad.id,adGroupAd.status',
   };
 
   describe('process', () => {
@@ -171,7 +158,91 @@ describe('Google Ads Target Agent', () => {
         GOOGLE_ADS_ENTITY_STATUS.ENABLED
       );
 
-      expect(fetchUrlSpy).toHaveBeenCalledTimes(4);
+      expect(fetchUrlSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('Succeeds without developerToken and omits developer-token header', () => {
+      const ads = new GoogleAds();
+      jest.spyOn(Auth.prototype, 'getAuthToken').mockReturnValue('test-token');
+      const callApiSpy = jest
+        .spyOn(ApiHelper.prototype, 'callApi')
+        .mockReturnValue(singleAdByIdRaw);
+
+      ads.process(
+        '1234',
+        GOOGLE_ADS_SELECTOR_TYPE.AD_ID,
+        GOOGLE_ADS_ACTION.TOGGLE,
+        true,
+        params
+      );
+
+      const validateErrors = ads.validate(
+        '1234',
+        GOOGLE_ADS_SELECTOR_TYPE.AD_ID,
+        GOOGLE_ADS_ACTION.TOGGLE,
+        true,
+        params
+      );
+
+      expect(validateErrors).toEqual([]);
+      expect(callApiSpy).toHaveBeenCalledTimes(3);
+      for (const call of callApiSpy.mock.calls) {
+        const headers = call[1] as Record<string, string>;
+        expect(headers).toEqual({
+          Authorization: 'Bearer test-token',
+          Accept: '*/*',
+        });
+        expect(headers).not.toHaveProperty('developer-token');
+      }
+    });
+
+    it('Remains backwards compatible when legacy developerToken is provided and omits developer-token header', () => {
+      const ads = new GoogleAds();
+      jest.spyOn(Auth.prototype, 'getAuthToken').mockReturnValue('test-token');
+      const callApiSpy = jest
+        .spyOn(ApiHelper.prototype, 'callApi')
+        .mockReturnValue(singleAdByIdRaw);
+      const legacyParams = {
+        customerId: '1',
+        developerToken: 'legacy-token',
+      };
+
+      ads.process(
+        '1234',
+        GOOGLE_ADS_SELECTOR_TYPE.AD_ID,
+        GOOGLE_ADS_ACTION.TOGGLE,
+        true,
+        legacyParams
+      );
+
+      const validateErrors = ads.validate(
+        '1234',
+        GOOGLE_ADS_SELECTOR_TYPE.AD_ID,
+        GOOGLE_ADS_ACTION.TOGGLE,
+        true,
+        legacyParams
+      );
+
+      expect(validateErrors).toEqual([]);
+      expect(callApiSpy).toHaveBeenCalledTimes(3);
+      for (const call of callApiSpy.mock.calls) {
+        const headers = call[1] as Record<string, string>;
+        expect(headers).not.toHaveProperty('developer-token');
+      }
+    });
+
+    it('Throws when customerId is missing', () => {
+      const ads = new GoogleAds();
+
+      expect(() =>
+        ads.process(
+          '1234',
+          GOOGLE_ADS_SELECTOR_TYPE.AD_ID,
+          GOOGLE_ADS_ACTION.TOGGLE,
+          true,
+          {} as unknown as { customerId: string }
+        )
+      ).toThrow("Missing parameter: 'customerId'");
     });
   });
 

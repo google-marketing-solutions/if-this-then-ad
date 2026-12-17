@@ -463,10 +463,7 @@ class GoogleAds extends TargetAgent {
     constructor() {
         super();
         this.parameters = {};
-        this.requiredParameters = [
-            'customerId',
-            'developerToken',
-        ];
+        this.requiredParameters = ['customerId'];
         this.baseUrl = 'https://googleads.googleapis.com/v26';
     }
     process(identifier, type, action, evaluation, params) {
@@ -560,7 +557,6 @@ class GoogleAds extends TargetAgent {
         const headers = {
             Authorization: `Bearer ${this.authToken}`,
             Accept: '*/*',
-            'developer-token': this.parameters.developerToken ?? '',
         };
         if (this.parameters.loginCustomerId) {
             headers['login-customer-id'] = String(this.parameters.loginCustomerId);

@@ -37,7 +37,11 @@ export enum GOOGLE_ADS_ACTION {
 
 interface Parameters {
   customerId: string;
-  developerToken: string;
+  /**
+   * @deprecated Sunset in Google Ads API (Sept 9, 2026); ignored if present in
+   * legacy Sheets.
+   */
+  developerToken?: string;
   loginCustomerId?: string;
   serviceAccount?: ServiceAccount;
 }
@@ -52,10 +56,7 @@ export class GoogleAds extends TargetAgent {
   authToken?: string;
   parameters: Parameters = {} as Parameters;
   baseUrl: string;
-  requiredParameters: Array<keyof Parameters> = [
-    'customerId',
-    'developerToken',
-  ];
+  requiredParameters: Array<keyof Parameters> = ['customerId'];
 
   constructor() {
     super();
@@ -266,7 +267,6 @@ export class GoogleAds extends TargetAgent {
     const headers: GoogleAppsScript.URL_Fetch.HttpHeaders = {
       Authorization: `Bearer ${this.authToken}`,
       Accept: '*/*',
-      'developer-token': this.parameters.developerToken ?? '',
     };
 
     if (this.parameters.loginCustomerId) {
